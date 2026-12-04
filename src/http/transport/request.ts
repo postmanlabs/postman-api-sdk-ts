@@ -52,6 +52,15 @@ export class Request<PageSchema = unknown[]> {
 
   public pagination?: RequestPagination<PageSchema> | RequestCursorPagination<PageSchema>;
 
+  /** The next page's URL under `next_uri` pagination; replaces the built URL once set. */
+  private nextUri?: string;
+
+  /**
+   * The body as the caller built it, kept for body-property pagination: request validation replaces
+   * `body` with its serialized form before the first send, so each next page is rebuilt from this.
+   */
+  private pageBody?: Record<string, unknown>;
+
   public filename?: string;
 
   public filenames?: string[];
@@ -74,6 +83,10 @@ export class Request<PageSchema = unknown[]> {
     this.requestSchema = params.requestSchema;
     this.requestContentType = params.requestContentType;
     this.pagination = params.pagination;
+    if (params.pagination?.bodyProperty) {
+      // An optional body the caller left out is still paged: the next page sends one.
+      this.pageBody = (params.body ?? {}) as Record<string, unknown>;
+    }
     this.filename = params.filename;
     this.filenames = params.filenames;
   }
@@ -189,6 +202,9 @@ export class Request<PageSchema = unknown[]> {
    * @returns The fully constructed URL ready for HTTP execution
    */
   public constructFullUrl(): string {
+    if (this.nextUri) {
+      return this.nextUri;
+    }
     const queryString = new QuerySerializer().serialize(this.queryParams);
     const path = this.constructPath();
     let baseUrl = this.baseUrl;
@@ -221,10 +237,12 @@ export class Request<PageSchema = unknown[]> {
       filename: overrides?.filename ?? this.filename,
       filenames: overrides?.filenames ?? this.filenames,
     };
-    return new Request({
+    const copied = new Request({
       ...createRequestParams,
       ...overrides,
     });
+    copied.nextUri = this.rebaseNextUri(overrides?.baseUrl);
+    return copied;
   }
 
   /**
@@ -258,14 +276,43 @@ export class Request<PageSchema = unknown[]> {
    * Handles both cursor-based and limit-offset pagination strategies.
    *
    * @param cursor - The cursor value for cursor-based pagination (optional for limit-offset)
+   * @param offsetIncrement - Fallback increment for offset pagination with no declared `pageSize`
+   * (stepless offset — gap doc row 200), where the caller only learns the increment after fetching
+   * a page (its item count). Ignored whenever `pageSize` is set, which always wins.
    */
-  public nextPage(cursor?: string): void {
+  public nextPage(cursor?: string, offsetIncrement?: number): void {
     if (!this.pagination) {
+      return;
+    }
+
+    const bodyProperty = this.pagination.bodyProperty;
+    if (bodyProperty && this.pageBody) {
+      const current = this.pageBody[bodyProperty];
+      // A cursor replaces the property; an offset is a page number, so it moves by one (Fern's
+      // behaviour for an offset with no step) and starts from page 1 when the caller sent none; a
+      // caller-supplied 0 stays 0, so the next page is 1.
+      const currentPage = current === undefined || current === null ? 1 : Number(current);
+      // A page number that is not a number cannot be advanced; failing beats re-fetching one page forever.
+      if (!isRequestCursorPagination(this.pagination) && !Number.isFinite(currentPage)) {
+        throw new Error(`Cannot page: ${bodyProperty} is not a number (${String(current)}).`);
+      }
+      const next = isRequestCursorPagination(this.pagination) ? cursor : currentPage + 1;
+      if (next !== undefined) {
+        this.pageBody = { ...this.pageBody, [bodyProperty]: next };
+        this.body = this.pageBody;
+      }
       return;
     }
 
     // Check if this is cursor pagination using type guard
     if (isRequestCursorPagination(this.pagination)) {
+      if (this.pagination.nextUri) {
+        // The server may answer with a path only (Twilio's `next_page_uri`), so resolve it against the base URL.
+        if (cursor !== undefined) {
+          this.nextUri = this.resolveNextUri(cursor);
+        }
+        return;
+      }
       const cursorParam = this.getCursorParam();
       if (cursorParam && cursor !== undefined) {
         cursorParam.value = cursor;
@@ -276,11 +323,41 @@ export class Request<PageSchema = unknown[]> {
     // Handle limit-offset pagination
     const offsetParam = this.getOffsetParam();
     if (offsetParam) {
-      if (this.pagination.pageSize === undefined) {
+      const increment = this.pagination.pageSize ?? offsetIncrement;
+      if (increment === undefined) {
         throw new Error('pageSize is required for limit-offset pagination');
       }
-      offsetParam.value = Number(offsetParam.value) + this.pagination.pageSize;
+      offsetParam.value = Number(offsetParam.value) + increment;
     }
+  }
+
+  private resolveNextUri(cursor: string): string {
+    const leavesHost = (): Error =>
+      new Error('Refusing to follow a next page URI that leaves the API host.');
+    if (/^[a-z][a-z\d+.-]*:/i.test(this.baseUrl)) {
+      const resolved = new URL(cursor, this.baseUrl);
+      if (resolved.origin !== new URL(this.baseUrl).origin) {
+        throw leavesHost();
+      }
+      return resolved.toString();
+    }
+    const resolved = new URL(cursor, 'https://base.invalid');
+    if (resolved.origin !== 'https://base.invalid') {
+      throw leavesHost();
+    }
+    return resolved.pathname.replace(/^\/+/, '/') + resolved.search + resolved.hash;
+  }
+
+  private rebaseNextUri(baseUrl?: string): string | undefined {
+    if (
+      !this.nextUri ||
+      baseUrl === undefined ||
+      baseUrl === this.baseUrl ||
+      !this.nextUri.startsWith(this.baseUrl)
+    ) {
+      return this.nextUri;
+    }
+    return baseUrl + this.nextUri.slice(this.baseUrl.length);
   }
 
   private constructPath(): string {
