@@ -92,8 +92,7 @@ export class SecretScannerService extends BaseService {
  * Returns all secrets detected by Postman's [Secret Scanner](https://learning.postman.com/docs/administration/secret-scanner/), grouped by workspace or resource. If you pass an empty request body, this endpoint returns all results.
  * @param {number} [params.limit] - The maximum number of rows to return in the response.
  * @param {string} [params.cursor] - The pointer to the first record of the set of paginated results. To view the next response, use the `nextCursor` value for this parameter.
- * @param {string} [params.include] - The additional fields to be included as a part of the request:
-- `meta.total` — Include the total records found in the `meta` response object.
+ * @param {string} [params.include] - The additional fields to be included as a part of the request:- `meta.total` — Include the total records found in the `meta` response object.
 
  * @param {string} [params.since] - Return only results created since the given time, in [ISO 8601](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6) format. This value cannot be later than the `until` value. To use `time-numoffset` format, you must use `%2B` URL-encoding for the `+` character.
  * @param {string} [params.until] - Return only results created until this given time, in [ISO 8601](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6) format. This value cannot be earlier than the `since` value. To use `time-numoffset` format, you must use `%2B` URL-encoding for the `+` character.

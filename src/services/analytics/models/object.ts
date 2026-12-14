@@ -15,6 +15,7 @@ export const object = z.lazy(() => {
   return z.object({
     workspaceType: getAnalyticsMetadataResourceMetricsDataDetailedParametersFiltersData.optional(),
     duration: getAnalyticsMetadataResourceMetricsDataDetailedParametersFiltersData.optional(),
+    teamId: getAnalyticsMetadataResourceMetricsDataDetailedParametersFiltersData.optional(),
   });
 });
 
@@ -23,6 +24,7 @@ export const object = z.lazy(() => {
  * @typedef {Object} object
  * @property {GetAnalyticsMetadataResourceMetricsDataDetailedParametersFiltersData} workspaceType - Information about the filter.
  * @property {GetAnalyticsMetadataResourceMetricsDataDetailedParametersFiltersData} duration - Information about the filter.
+ * @property {GetAnalyticsMetadataResourceMetricsDataDetailedParametersFiltersData} teamId - Information about the filter.
  */
 export type Object = z.infer<typeof object>;
 
@@ -38,10 +40,13 @@ export const objectResponse = z.lazy(() => {
         getAnalyticsMetadataResourceMetricsDataDetailedParametersFiltersDataResponse.optional(),
       duration:
         getAnalyticsMetadataResourceMetricsDataDetailedParametersFiltersDataResponse.optional(),
+      teamId:
+        getAnalyticsMetadataResourceMetricsDataDetailedParametersFiltersDataResponse.optional(),
     })
     .transform((data) => ({
       workspaceType: data['workspace_type'],
       duration: data['duration'],
+      teamId: data['teamId'],
     }));
 });
 
@@ -57,9 +62,12 @@ export const objectRequest = z.lazy(() => {
         getAnalyticsMetadataResourceMetricsDataDetailedParametersFiltersDataRequest.optional(),
       duration:
         getAnalyticsMetadataResourceMetricsDataDetailedParametersFiltersDataRequest.optional(),
+      teamId:
+        getAnalyticsMetadataResourceMetricsDataDetailedParametersFiltersDataRequest.optional(),
     })
     .transform((data) => ({
       workspace_type: data['workspaceType'],
       duration: data['duration'],
+      teamId: data['teamId'],
     }));
 });

@@ -18,6 +18,7 @@ export interface GetAnalyticsDataParams {
   period?: string;
   userType?: AnalyticsUserType;
   entityType?: AnalyticsEntityType;
+  teamId?: string;
   limit?: number;
   offset?: number;
 }
