@@ -162,8 +162,8 @@ Creates a new [workspace](https://learning.postman.com/docs/collaborating-in-pos
 ```typescript
 import {
   CreateWorkspace,
-  CreateWorkspaceWorkspace,
-  CreateWorkspaceWorkspaceType,
+  CreateWorkspaceData,
+  CreateWorkspaceDataType,
   PostmanApi,
 } from '@postman/api-sdk';
 
@@ -172,18 +172,18 @@ import {
     apiKey: 'YOUR_API_KEY',
   });
 
-  const createWorkspaceWorkspaceType = CreateWorkspaceWorkspaceType.PERSONAL;
+  const createWorkspaceDataType = CreateWorkspaceDataType.PERSONAL;
 
-  const createWorkspaceWorkspace: CreateWorkspaceWorkspace = {
+  const createWorkspaceData: CreateWorkspaceData = {
     name: 'Team Workspace',
-    type: createWorkspaceWorkspaceType,
+    type: createWorkspaceDataType,
     description: 'This is a team workspace.',
     about: 'This is a team workspace.',
     teamId: '123',
   };
 
   const createWorkspace: CreateWorkspace = {
-    workspace: createWorkspaceWorkspace,
+    workspace: createWorkspaceData,
   };
 
   const data = await postmanApi.workspaces.createWorkspace(createWorkspace);
@@ -278,9 +278,9 @@ Updates a workspace's property, such as its name or visibility. **Note:** - This
 ```typescript
 import {
   PostmanApi,
+  UpdateWorkspaceData,
+  UpdateWorkspaceDataType,
   UpdateWorkspaceRequest,
-  UpdateWorkspaceWorkspace1,
-  UpdateWorkspaceWorkspaceType,
 } from '@postman/api-sdk';
 
 (async () => {
@@ -288,17 +288,17 @@ import {
     apiKey: 'YOUR_API_KEY',
   });
 
-  const updateWorkspaceWorkspaceType = UpdateWorkspaceWorkspaceType.PRIVATE_;
+  const updateWorkspaceDataType = UpdateWorkspaceDataType.PRIVATE_;
 
-  const updateWorkspaceWorkspace1: UpdateWorkspaceWorkspace1 = {
+  const updateWorkspaceData: UpdateWorkspaceData = {
     name: 'Test Workspace',
-    type: updateWorkspaceWorkspaceType,
+    type: updateWorkspaceDataType,
     description: 'This is a test team workspace.',
     about: 'This is a team workspace.',
   };
 
   const updateWorkspaceRequest: UpdateWorkspaceRequest = {
-    workspace: updateWorkspaceWorkspace1,
+    workspace: updateWorkspaceData,
   };
 
   const data = await postmanApi.workspaces.updateWorkspace(
@@ -356,7 +356,7 @@ Gets a workspace's [activity feed](https://learning.postman.com/docs/collaborati
 | :---------- | :---------------------------------------- | :------- | :----------------------------------------------------------------------------------------------------------------------------------------- |
 | workspaceId | string                                    | ✅       | The workspace's ID.                                                                                                                        |
 | userId      | number                                    | ❌       | Filter results by the given user ID.                                                                                                       |
-| elementType | [ElementType3](../models/ElementType3.md) | ❌       | A comma-separated list of elements to filter the results by.                                                                               |
+| elementType | [ElementType2](../models/ElementType2.md) | ❌       | A comma-separated list of elements to filter the results by.                                                                               |
 | limit       | number                                    | ❌       | The maximum number of rows to return in the response.                                                                                      |
 | cursor      | string                                    | ❌       | The pointer to the first record of the set of paginated results. To view the next response, use the `nextCursor` value for this parameter. |
 
@@ -367,20 +367,20 @@ Gets a workspace's [activity feed](https://learning.postman.com/docs/collaborati
 **Example Usage Code Snippet**
 
 ```typescript
-import { ElementType3, PostmanApi } from '@postman/api-sdk';
+import { ElementType2, PostmanApi } from '@postman/api-sdk';
 
 (async () => {
   const postmanApi = new PostmanApi({
     apiKey: 'YOUR_API_KEY',
   });
 
-  const elementType3 = ElementType3.COLLECTION;
+  const elementType2 = ElementType2.COLLECTION;
 
   const data = await postmanApi.workspaces.getWorkspaceActivityFeed(
     '1f0df51a-8658-4ee8-a2a1-d2567dfa09a9',
     {
       userId: 12345678,
-      elementType: elementType3,
+      elementType: elementType2,
       limit: 10,
       cursor:
         'RnJpIEZlYiAyNCAyMDIzIDEzOjI0OjA5IEdNVCswMDAwIChDb29yZGluYXRlZCBVbml2ZXJzYWwgVGltZSk=',
@@ -423,7 +423,7 @@ import {
     apiKey: 'YOUR_API_KEY',
   });
 
-  const id = 'Duis ea paria';
+  const id = 'culpa iru';
 
   const transferWorkspaceElementType = TransferWorkspaceElementType.COLLECTION;
 

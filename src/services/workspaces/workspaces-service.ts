@@ -424,8 +424,7 @@ This endpoint's response contains the visibility field. Visibility determines wh
 
  * @param {WorkspaceTypeQuery} [params.type] - The type of workspace to filter the response by.
  * @param {number} [params.createdBy] - Return only workspaces created by a specific user ID. For multiple users, pass this value as a comma-separated list of user IDs. The response only returns workspaces that you have access to.
- * @param {WorkspacesIncludeQuery} [params.include] - Include the following information in the endpoint's response:
-- `mocks:deactivated` — Include all deactivated mock servers in the response.
+ * @param {WorkspacesIncludeQuery} [params.include] - Include the following information in the endpoint's response:- `mocks:deactivated` — Include all deactivated mock servers in the response.
 - `scim` — Return the SCIM user IDs of the workspace creator and who last modified it.
 
  * @param {WorkspaceElementTypeQuery} [params.elementType] - Filter results to return the workspace where the given element type is located. If you pass this query parameter, you must also pass the `elementId` query parameter.
@@ -629,8 +628,7 @@ This endpoint's response contains the `visibility` field. [Visibility](https://l
 - `partner` — Only invited team members and [partners](https://learning.postman.com/docs/collaborating-in-postman/using-workspaces/partner-workspaces/) can access the workspace ([**Team** and **Enterprise** plans only](https://www.postman.com/pricing)).
 
  * @param {string} workspaceId - The workspace's ID.
- * @param {string} [params.include] - A comma-separated list of values to include in the endpoint's response:
-- `scim` — Return the SCIM user IDs of the workspace creator and who last modified it.
+ * @param {string} [params.include] - A comma-separated list of values to include in the endpoint's response:- `scim` — Return the SCIM user IDs of the workspace creator and who last modified it.
 - `team` — Return the workspace's team ID. Returns a null value if the workspace isn't associated with a team.
 - `mocks:deactivated` — Include all deactivated mock servers in the response.
 
@@ -813,7 +811,7 @@ This endpoint's response contains the `visibility` field. [Visibility](https://l
    * Gets a workspace's [activity feed](https://learning.postman.com/docs/collaborating-in-postman/using-workspaces/changelog-and-restoring-collections/#view-workspace-activity). Activity feeds return information about who added or removed collections, environments, or elements from a workspace, and users that join or leave a workspace.
    * @param {string} workspaceId - The workspace's ID.
    * @param {number} [params.userId] - Filter results by the given user ID.
-   * @param {ElementType3} [params.elementType] - A comma-separated list of elements to filter the results by.
+   * @param {ElementType2} [params.elementType] - A comma-separated list of elements to filter the results by.
    * @param {number} [params.limit] - The maximum number of rows to return in the response.
    * @param {string} [params.cursor] - The pointer to the first record of the set of paginated results. To view the next response, use the `nextCursor` value for this parameter.
    * @param {Partial<SdkConfig>} [requestConfig] - The request configuration for retry and validation.
@@ -1050,8 +1048,12 @@ This endpoint does not support transferring elements from team workspaces to per
 Partner roles don't support SCIM IDs.
 
  * @param {string} workspaceId - The workspace's ID.
+<<<<<<< user
  * @param {string} [params.include] - Include the following information in the endpoint's response:
 - `scim` — Return IDs as SCIM user and group IDs.
+=======
+ * @param {WorkspaceIncludeScimQuery} [params.include] - Include the following information in the endpoint's response:- `scim` — Return IDs as SCIM user and group IDs.
+>>>>>>> generated
 
  * @param {Partial<SdkConfig>} [requestConfig] - The request configuration for retry and validation.
  * @returns {Promise<HttpResponse<WorkspaceRoles>>} - Successful Response
